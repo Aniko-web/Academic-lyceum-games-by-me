@@ -37,9 +37,14 @@ Brauzerda ochiladi: **`http://127.0.0.1:5173`**
 ### 2-usul: Frontendni alohida ishga tushirish
 
 ```bash
+npm install
 npm run dev
-# yoki
-cd Mahalla && npm run dev
+```
+
+Production build tayyorlash:
+
+```bash
+npm run build
 ```
 
 ---
@@ -48,46 +53,48 @@ cd Mahalla && npm run dev
 
 ```
 Akademik litsey oyinlar toplami/
-├── package.json                   # Loyiha boshqaruv fayli
-├── run.sh                         # Umumiy ishga tushiruvchi skript
+├── index.html                     # Yagona kirish HTML fayli
+├── package.json                   # Yagona frontend paket va skriptlar
+├── vite.config.ts                 # Vite konfiguratsiyasi (base: './')
+├── tailwind.config.js             # Umumiy dizayn va ranglar tizimi
+├── run.sh                         # Frontend + Backend ishga tushiruvchi skript
 ├── README.md                      # Qo'llanma
 │
-└── Mahalla/                       # Yagona o'yinlar platformasi
-    ├── backend/                   # FastAPI Python backend server
-    │   ├── app/
-    │   │   ├── routers/           # game, session, news routerlari
-    │   │   └── services/          # scoring algoritmlari
-    │   └── run.py
+├── backend/                       # Ixtiyoriy FastAPI Python backend server (Mahalla uchun)
+│   ├── app/
+│   │   ├── routers/               # game, session, news routerlari
+│   │   └── services/              # scoring algoritmlari
+│   └── run.py
+│
+└── src/                           # Yagona Frontend (Portal + Barcha O'yinlar)
+    ├── components/
+    │   ├── portal/                # 🏛️ AKADEMIK LITSEY PORTALI KOMPONENTLARI
+    │   │   ├── PortalHeader.tsx       # Yuqori navigatsiya va qidiruv
+    │   │   ├── PortalHero.tsx         # Katta banner va faol o'yinlar
+    │   │   ├── CategoryPills.tsx      # Toifalar filtri
+    │   │   ├── GameCard.tsx           # O'yinlar kartochkalari
+    │   │   ├── GameDetailsModal.tsx   # O'yin ma'lumotlari modali
+    │   │   ├── LyceumValuesSection.tsx# Pedagogik metodologiya
+    │   │   └── PortalFooter.tsx       # Rasmiy footer
+    │   │
+    │   ├── games/
+    │   │   ├── mahalla/               # 🏘️ MAHALLA O'YINI MODULI
+    │   │   │   └── MahallaGameView.tsx# O'yin oqimi + Portalga qaytish paneli
+    │   │   │
+    │   │   ├── cyber/                 # 🛡️ KIBERXAVFSIZLIK O'YINI MODULI
+    │   │   │   ├── CyberGameView.tsx  # Kiber-missiyalar oqimi + Boshqaruv
+    │   │   │   ├── GameCard.tsx       # Swipe va interaktiv kartochkalar
+    │   │   │   └── Header.tsx         # Kiber-metrikalar va HUD
+    │   │   │
+    │   │   └── kosmik/                # 🚀 KOSMIK MISSIYA FIZIKA SIMULYATORI
+    │   │       ├── KosmikGameView.tsx # 5 bosqichli impuls simulyatori + Reyting
+    │   │       └── kosmik.css         # Izolyatsiyalangan kosmik dizayn stillari
+    │   │
+    │   └── screens/                   # Mahalla o'yini ekranlari
     │
-    └── src/
-        ├── components/
-        │   ├── portal/            # 🏛️ AKADEMIK LITSEY PORTALI KOMPONENTLARI
-        │   │   ├── PortalHeader.tsx       # Yuqori navigatsiya va qidiruv
-        │   │   ├── PortalHero.tsx         # Katta banner va bosh o'yin
-        │   │   ├── CategoryPills.tsx      # Toifalar filtri
-        │   │   ├── GameCard.tsx           # O'yinlar kartochkalari
-        │   │   ├── GameDetailsModal.tsx   # O'yin ma'lumotlari modali
-        │   │   ├── LyceumValuesSection.tsx# Pedagogik metodologiya
-        │   │   └── PortalFooter.tsx       # Rasmiy footer
-        │   │
-        │   ├── games/
-        │   │   ├── mahalla/               # 🏘️ MAHALLA O'YINI MODULI
-        │   │   │   └── MahallaGameView.tsx# O'yin oqimi + Portalga qaytish paneli
-        │   │   │
-        │   │   ├── cyber/                 # 🛡️ KIBERXAVFSIZLIK O'YINI MODULI
-        │   │   │   ├── CyberGameView.tsx  # Kiber-missiyalar oqimi + Boshqaruv
-        │   │   │   ├── GameCard.tsx       # Swipe va interaktiv kartochkalar
-        │   │   │   └── Header.tsx         # Kiber-metrikalar va HUD
-        │   │   │
-        │   │   └── kosmik/                # 🚀 KOSMIK MISSIYA FIZIKA SIMULYATORI
-        │   │       ├── KosmikGameView.tsx # 5 bosqichli impuls simulyatori + Reyting
-        │   │       └── kosmik.css         # Izolyatsiyalangan kosmik dizayn stillari
-        │   │
-        │   └── screens/                   # Mahalla o'yini ekranlari
-        │
-        ├── data/
-        │   └── portalGames.ts     # Barcha litsey o'yinlari ma'lumotlar bazasi
-        ├── types/
-        │   └── portal.ts          # Portal turlari
-        └── App.tsx                # Yagona yo'naltiruvchi (Routing: Portal <-> O'yinlar)
+    ├── data/
+    │   └── portalGames.ts         # Barcha litsey o'yinlari ma'lumotlar bazasi
+    ├── types/
+    │   └── portal.ts              # Portal turlari
+    └── App.tsx                    # Yagona yo'naltiruvchi (Routing: Portal <-> O'yinlar)
 ```

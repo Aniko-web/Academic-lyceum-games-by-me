@@ -3,10 +3,12 @@
   "version": "1.0.0",
   "description": "Akademik litsey o‘quvchi-yoshlari uchun ta’limiy va ma’rifiy o‘yinlar to‘plami portali",
   "private": true,
+  "type": "module",
   "scripts": {
-    "dev": "npm --prefix Mahalla run dev",
-    "build": "npm --prefix Mahalla run build",
-    "preview": "npm --prefix Mahalla run preview",
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "lint": "oxlint",
+    "preview": "vite preview",
     "start": "./run.sh"
   },
   "keywords": [
@@ -14,6 +16,28 @@
     "oyinlar",
     "gamification",
     "mahalla",
+    "kiberxavfsizlik",
+    "kosmik-missiya",
     "edtech"
-  ]
+  ],
+  "dependencies": {
+    "canvas-confetti": "^1.9.4",
+    "framer-motion": "^13.4.3",
+    "lucide-react": "^1.48.0",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8"
+  },
+  "devDependencies": {
+    "@types/canvas-confetti": "^1.9.0",
+    "@types/node": "^24.13.3",
+    "@types/react": "^19.2.18",
+    "@types/react-dom": "^19.2.7",
+    "@vitejs/plugin-react": "^6.1.1",
+    "autoprefixer": "^10.6.1",
+    "oxlint": "^1.81.0",
+    "postcss": "^8.5.28",
+    "tailwindcss": "^3.4.19",
+    "typescript": "~6.0.2",
+    "vite": "^8.3.0"
+  }
 }
