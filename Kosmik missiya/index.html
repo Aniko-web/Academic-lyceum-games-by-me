@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kosmik Missiya: Impuls Manevri — Fizika Simulyatori</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="screen-vignette" id="screen-vignette" aria-hidden="true"></div>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L15 8L22 9L17 14L18 21L12 18L6 21L7 14L2 9L9 8L12 2Z" />
+          </svg>
+        </span>
+        <div>
+          <h1 class="brand-title">Kosmik Missiya: Impuls Manevri</h1>
+          <p class="brand-subtitle">Impulsning saqlanish qonuni · Akademik litsey ochiq darsi</p>
+        </div>
+      </div>
+
+      <nav class="level-nav" aria-label="Bosqichlar ro‘yxati">
+        <ol class="level-steps" id="level-steps"></ol>
+      </nav>
+
+      <div class="topbar-actions">
+        <div class="student-badge" id="student-badge" aria-live="polite">
+          <span class="student-name" id="hud-student-name">Talaba kutilmoqda</span>
+          <span class="student-group" id="hud-student-group">—</span>
+        </div>
+
+        <div class="score-pill" title="Joriy umumiy ball">
+          <span class="score-label">Ball</span>
+          <strong class="score-value" id="hud-score">0</strong>
+        </div>
+
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-sound" aria-pressed="true">
+          <span class="btn-icon" aria-hidden="true" id="sound-icon">🔊</span>
+          <span id="sound-label">Ovoz: Yoqilgan</span>
+        </button>
+
+        <button type="button" class="btn btn-outline btn-sm" id="btn-leaderboard">
+          <span aria-hidden="true">🏆</span>
+          <span>Reyting jadvali</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <!-- Left / Center 70%: Simulation Stage -->
+      <section class="stage-panel" aria-label="Simulyatsiya maydoni">
+        <div class="stage-header">
+          <div class="stage-meta">
+            <span class="stage-tag" id="stage-level-tag">1-bosqich</span>
+            <h2 class="stage-title" id="stage-title">Reaktiv Harakat</h2>
+          </div>
+
+          <div class="stage-controls">
+            <label class="toggle-chip" for="toggle-vectors">
+              <input type="checkbox" id="toggle-vectors" checked>
+              <span>Impuls vektorlari (<span class="vec">p</span>)</span>
+            </label>
+            <span class="sim-status-pill" id="sim-status-pill" data-state="ready">Tayyor</span>
+          </div>
+        </div>
+
+        <div class="canvas-frame" id="canvas-frame">
+          <canvas id="sim-canvas" aria-label="Kosmik kema impuls simulyatsiyasi"></canvas>
+        </div>
+
+        <footer class="stage-legend" aria-label="Vektorlar izohi">
+          <div class="legend-items">
+            <span class="legend-item">
+              <span class="swatch swatch-p1" aria-hidden="true"></span>
+              <span><strong>p₁</strong> — 1-jism impulsi</span>
+            </span>
+            <span class="legend-item">
+              <span class="swatch swatch-p2" aria-hidden="true"></span>
+              <span><strong>p₂</strong> — 2-jism impulsi</span>
+            </span>
+            <span class="legend-item">
+              <span class="swatch swatch-ptotal" aria-hidden="true"></span>
+              <span><strong>P<sub>umumiy</sub></strong> — To‘liq sistema impulsi</span>
+            </span>
+          </div>
+          <div class="legend-note" id="canvas-hint">
+            Parametrlarni kiriting va «Ishga tushirish» tugmasini bosing
+          </div>
+        </footer>
+      </section>
+
+      <!-- Right 30%: Control & Telemetry Sidebar -->
+      <aside class="control-sidebar" aria-label="Boshqaruv va telemetriya paneli">
+        <section class="panel-card">
+          <div class="card-heading-row">
+            <h3 class="card-title">Missiya sharti</h3>
+            <span class="attempt-badge" id="attempt-badge">1-urinish</span>
+          </div>
+          <p class="scenario-text" id="scenario-description"></p>
+          <div class="givens-grid" id="givens-grid"></div>
+        </section>
+
+        <section class="panel-card formula-card">
+          <h3 class="card-title">Asosiy formula</h3>
+          <div class="formula-box" id="formula-box"></div>
+          <p class="formula-note" id="formula-note"></p>
+        </section>
+
+        <section class="panel-card">
+          <h3 class="card-title">Boshqaruv parametrlari</h3>
+          <form id="mission-form" novalidate>
+            <div id="inputs-container" class="inputs-stack"></div>
+
+            <div class="action-buttons">
+              <button type="submit" class="btn btn-primary" id="btn-launch">
+                <span>Ishga tushirish</span>
+              </button>
+              <button type="button" class="btn btn-secondary" id="btn-retry">
+                <span>Qayta urinish</span>
+              </button>
+              <button type="button" class="btn btn-success" id="btn-next" hidden>
+                <span>Keyingi bosqich →</span>
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <section class="panel-card telemetry-card" aria-live="polite">
+          <div class="card-heading-row">
+            <h3 class="card-title">Jonli telemetriya</h3>
+            <span class="conservation-chip" id="conservation-chip">P<sub>bosh</sub> = P<sub>yak</sub></span>
+          </div>
+
+          <div class="telemetry-compare">
+            <div class="telemetry-metric">
+              <span class="metric-label">P<sub>boshlang‘ich</sub></span>
+              <strong class="metric-value" id="tel-p-initial">0.0 kg·m/s</strong>
+            </div>
+            <div class="telemetry-equals" aria-hidden="true">=</div>
+            <div class="telemetry-metric">
+              <span class="metric-label">P<sub>yakuniy</sub></span>
+              <strong class="metric-value" id="tel-p-final">0.0 kg·m/s</strong>
+            </div>
+          </div>
+
+          <dl class="telemetry-details" id="telemetry-details">
+            <div class="tel-row">
+              <dt>1-jism (v₁ / p₁)</dt>
+              <dd id="tel-obj1">0.0 m/s · 0 kg·m/s</dd>
+            </div>
+            <div class="tel-row">
+              <dt>2-jism (v₂ / p₂)</dt>
+              <dd id="tel-obj2">0.0 m/s · 0 kg·m/s</dd>
+            </div>
+            <div class="tel-row">
+              <dt>Sistema holati</dt>
+              <dd id="tel-phase">Start kutilmoqda</dd>
+            </div>
+          </dl>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <!-- 1. Player Registration Dialog -->
+  <dialog id="register-dialog" class="modal-dialog" closedby="none" aria-labelledby="register-title">
+    <div class="modal-content">
+      <div class="modal-header">
+        <span class="modal-kicker">Kosmik Missiya · Ochiq Dars</span>
+        <h1 id="register-title" class="modal-title">Talabani ro‘yxatdan o‘tkazish</h1>
+        <p class="modal-subtitle">
+          Missiyani boshlash va reyting jadvaliga natijalarni yozish uchun ma’lumotlaringizni kiriting.
+        </p>
+      </div>
+
+      <form id="register-form" novalidate>
+        <div class="form-field">
+          <label for="player-name">Ism va Familiya <span class="req-star" aria-hidden="true">*</span></label>
+          <input
+            type="text"
+            id="player-name"
+            name="playerName"
+            required
+            minlength="3"
+            maxlength="60"
+            autocomplete="name"
+            enterkeyhint="next"
+            placeholder="Masalan: Azizbek Karimov"
+            data-error="player-name-error"
+            autofocus
+          >
+          <div id="player-name-error" class="error-msg">
+            <span role="img" aria-label="Xato">⚠</span> Iltimos, kamida 3 ta harfdan iborat ism va familiyangizni kiriting.
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="player-group">Guruh <span class="req-star" aria-hidden="true">*</span></label>
+          <input
+            type="text"
+            id="player-group"
+            name="playerGroup"
+            required
+            minlength="2"
+            maxlength="24"
+            enterkeyhint="done"
+            placeholder="Masalan: 101-AT yoki Fizika-2"
+            data-error="player-group-error"
+          >
+          <div id="player-group-error" class="error-msg">
+            <span role="img" aria-label="Xato">⚠</span> Iltimos, guruh nomini kiriting (masalan: 101-AT).
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button type="submit" class="btn btn-primary btn-block">Missiyani boshlash →</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- 2. Physics Analysis ("Fizik Tahlil") Dialog -->
+  <dialog id="analysis-dialog" class="modal-dialog modal-wide" closedby="any" aria-labelledby="analysis-title">
+    <div class="modal-content">
+      <div class="modal-header modal-header-split">
+        <div>
+          <span class="modal-kicker" id="analysis-kicker">Fizik Tahlil</span>
+          <h1 id="analysis-title" class="modal-title">Natija tahlili</h1>
+        </div>
+        <button type="button" class="btn-close" id="btn-close-analysis" aria-label="Oynani yopish">✕</button>
+      </div>
+
+      <div class="analysis-status-banner" id="analysis-banner">
+        <strong id="analysis-verdict">Missiya bajarildi!</strong>
+        <span id="analysis-score-summary">+100 ball</span>
+      </div>
+
+      <div class="analysis-body" id="analysis-body"></div>
+
+      <div class="modal-actions modal-actions-row">
+        <button type="button" class="btn btn-secondary" id="analysis-retry-btn">Qayta urinish</button>
+        <button type="button" class="btn btn-primary" id="analysis-next-btn" autofocus>Keyingi bosqich →</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- 3. Leaderboard Dialog -->
+  <dialog id="leaderboard-dialog" class="modal-dialog modal-wide" closedby="any" aria-labelledby="leaderboard-title">
+    <div class="modal-content">
+      <div class="modal-header modal-header-split">
+        <div>
+          <span class="modal-kicker">Statistika va Natijalar</span>
+          <h1 id="leaderboard-title" class="modal-title">Reyting jadvali (Top Talabalar)</h1>
+        </div>
+        <button type="button" class="btn-close" id="btn-close-leaderboard" aria-label="Reyting jadvalini yopish">✕</button>
+      </div>
+
+      <div tabindex="0" role="region" aria-labelledby="leaderboard-caption" class="table-wrapper">
+        <table class="leaderboard-table">
+          <caption id="leaderboard-caption" class="visually-hidden">
+            Yakunlangan barcha talabalar natijalari jami ball bo‘yicha kamayish tartibida
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">O‘rin</th>
+              <th scope="col">Ism va Familiya</th>
+              <th scope="col">Guruh</th>
+              <th scope="col">Jami ball</th>
+              <th scope="col">Aniqlik</th>
+            </tr>
+          </thead>
+          <tbody id="leaderboard-tbody"></tbody>
+        </table>
+      </div>
+
+      <p class="empty-state" id="leaderboard-empty" hidden>
+        Hozircha yakunlangan missiyalar mavjud emas. Barcha 5 bosqichni tugatgan talabalar natijalari shu yerda saqlanadi.
+      </p>
+
+      <div class="modal-actions modal-actions-split">
+        <button type="button" class="btn btn-danger-outline" id="btn-clear-leaderboard">
+          Jadvalni tozalash
+        </button>
+        <button type="button" class="btn btn-primary" id="btn-close-leaderboard-footer" autofocus>
+          Yopish
+        </button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- 4. Confirm Leaderboard Reset Dialog -->
+  <dialog id="confirm-reset-dialog" class="modal-dialog modal-compact" closedby="closerequest" aria-labelledby="confirm-reset-title">
+    <div class="modal-content">
+      <div class="modal-header">
+        <span class="modal-kicker">Tasdiqlash</span>
+        <h1 id="confirm-reset-title" class="modal-title">Reyting jadvali tozalansinmi?</h1>
+        <p class="modal-subtitle">
+          Barcha saqlangan talaba natijalari brauzer xotirasidan butunlay o‘chiriladi. Bu amalni ortga qaytarib bo‘lmaydi.
+        </p>
+      </div>
+      <form method="dialog" class="modal-actions modal-actions-row">
+        <button type="submit" value="cancel" class="btn btn-secondary" autofocus>Bekor qilish</button>
+        <button type="submit" value="confirm" class="btn btn-danger">Ha, tozalash</button>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- 5. Mission Complete Summary Dialog -->
+  <dialog id="finish-dialog" class="modal-dialog modal-wide" closedby="any" aria-labelledby="finish-title">
+    <div class="modal-content">
+      <div class="modal-header modal-header-split">
+        <div>
+          <span class="modal-kicker">Tabriklaymiz!</span>
+          <h1 id="finish-title" class="modal-title">Barcha bosqichlar muvaffaqiyatli yakunlandi!</h1>
+        </div>
+        <button type="button" class="btn-close" id="btn-close-finish" aria-label="Yopish">✕</button>
+      </div>
+
+      <div class="finish-summary-grid" id="finish-summary-grid"></div>
+      <div class="finish-breakdown" id="finish-breakdown"></div>
+
+      <div class="modal-actions modal-actions-split">
+        <button type="button" class="btn btn-secondary" id="btn-new-student">
+          Yangi talaba / Qayta boshlash
+        </button>
+        <button type="button" class="btn btn-primary" id="btn-finish-leaderboard" autofocus>
+          Reyting jadvalini ko‘rish 🏆
+        </button>
+      </div>
+    </div>
+  </dialog>
+
+  <script defer src="js/audio.js"></script>
+  <script defer src="js/levels.js"></script>
+  <script defer src="js/renderer.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+</html>

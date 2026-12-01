@@ -1,0 +1,19 @@
+{
+  "name": "akademik-litsey-oyinlar-toplami",
+  "version": "1.0.0",
+  "description": "Akademik litsey o‘quvchi-yoshlari uchun ta’limiy va ma’rifiy o‘yinlar to‘plami portali",
+  "private": true,
+  "scripts": {
+    "dev": "npm --prefix Mahalla run dev",
+    "build": "npm --prefix Mahalla run build",
+    "preview": "npm --prefix Mahalla run preview",
+    "start": "./run.sh"
+  },
+  "keywords": [
+    "akademik-litsey",
+    "oyinlar",
+    "gamification",
+    "mahalla",
+    "edtech"
+  ]
+}

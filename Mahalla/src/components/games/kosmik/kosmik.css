@@ -1,0 +1,1324 @@
+.kosmik-root {
+  color-scheme: dark;
+  --bg-navy: #0B1120;
+  --bg-matte: #050811;
+  --surface: #111A2E;
+  --surface-elevated: #17233D;
+  --border-subtle: rgba(148, 163, 184, 0.16);
+  --border-strong: rgba(148, 163, 184, 0.3);
+  --text-primary: #F8FAFC;
+  --text-secondary: #94A3B8;
+  --text-muted: #64748B;
+  --gold: #F59E0B;
+  --gold-bright: #FBBF24;
+  --gold-soft: rgba(245, 158, 11, 0.14);
+  --sky: #38BDF8;
+  --emerald: #10B981;
+  --emerald-soft: rgba(16, 185, 129, 0.14);
+  --rose: #F43F5E;
+  --rose-soft: rgba(244, 63, 94, 0.14);
+  --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+
+  background-color: var(--bg-navy);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  min-block-size: 100dvh;
+  inline-size: 100%;
+}
+
+.kosmik-root *,
+.kosmik-root *::before,
+.kosmik-root *::after {
+  box-sizing: border-box;
+}
+
+.kosmik-root .visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+/* Vector notation styling */
+.kosmik-root .vec {
+  position: relative;
+  display: inline-block;
+  font-style: italic;
+  font-weight: 600;
+  padding-block-start: 0.28em;
+}
+
+.kosmik-root .vec::before {
+  content: "→";
+  position: absolute;
+  inset-block-start: -0.34em;
+  inset-inline-start: 50%;
+  transform: translateX(-50%);
+  font-style: normal;
+  font-size: 0.72em;
+  line-height: 1;
+  color: currentColor;
+}
+
+/* App Shell */
+.kosmik-root .app-shell {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-block-size: 100dvh;
+  inline-size: 100%;
+}
+
+/* Full-screen Edge Glow Vignette (Win / Fail / Impact feedback) */
+.kosmik-root .screen-vignette {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 50;
+  opacity: 0;
+  box-shadow: inset 0 0 0 0 transparent;
+}
+
+.kosmik-root .screen-vignette.is-fail {
+  animation: kosmikScreenFailGlow 1.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.kosmik-root .screen-vignette.is-success {
+  animation: kosmikScreenSuccessGlow 1.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.kosmik-root .screen-vignette.is-impact {
+  animation: kosmikScreenImpactFlash 0.55s ease-out forwards;
+}
+
+@keyframes kosmikScreenFailGlow {
+  0% {
+    opacity: 0;
+    box-shadow: inset 0 0 0 0 rgba(244, 63, 94, 0);
+  }
+  18% {
+    opacity: 1;
+    box-shadow: inset 0 0 110px 24px rgba(244, 63, 94, 0.65), inset 0 0 28px 4px rgba(244, 63, 94, 0.85);
+  }
+  42% {
+    opacity: 0.72;
+    box-shadow: inset 0 0 70px 14px rgba(244, 63, 94, 0.42), inset 0 0 18px 2px rgba(244, 63, 94, 0.6);
+  }
+  65% {
+    opacity: 0.92;
+    box-shadow: inset 0 0 95px 20px rgba(244, 63, 94, 0.55), inset 0 0 24px 3px rgba(244, 63, 94, 0.78);
+  }
+  100% {
+    opacity: 0;
+    box-shadow: inset 0 0 40px 0 rgba(244, 63, 94, 0);
+  }
+}
+
+@keyframes kosmikScreenSuccessGlow {
+  0% {
+    opacity: 0;
+    box-shadow: inset 0 0 0 0 rgba(16, 185, 129, 0);
+  }
+  22% {
+    opacity: 1;
+    box-shadow: inset 0 0 110px 22px rgba(16, 185, 129, 0.55), inset 0 0 24px 4px rgba(245, 158, 11, 0.45);
+  }
+  100% {
+    opacity: 0;
+    box-shadow: inset 0 0 30px 0 rgba(16, 185, 129, 0);
+  }
+}
+
+@keyframes kosmikScreenImpactFlash {
+  0% {
+    opacity: 0;
+    box-shadow: inset 0 0 0 0 rgba(245, 158, 11, 0);
+  }
+  25% {
+    opacity: 0.85;
+    box-shadow: inset 0 0 65px 10px rgba(245, 158, 11, 0.35);
+  }
+  100% {
+    opacity: 0;
+    box-shadow: inset 0 0 0 0 rgba(245, 158, 11, 0);
+  }
+}
+
+/* Top Bar */
+.kosmik-root .topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: safe center;
+  justify-content: space-between;
+  gap: 0.85rem 1.25rem;
+  padding: 0.75rem 1.25rem;
+  background: rgba(11, 17, 32, 0.96);
+  border-block-end: 1px solid var(--border-subtle);
+}
+
+.kosmik-root .brand-cluster {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-inline-size: 0;
+}
+
+.kosmik-root .brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-inline-size: 0;
+}
+
+.kosmik-root .brand-mark {
+  display: grid;
+  place-items: center;
+  inline-size: 40px;
+  block-size: 40px;
+  border-radius: 10px;
+  background: var(--gold-soft);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  color: var(--gold);
+  flex-shrink: 0;
+}
+
+.kosmik-root .brand-title {
+  margin: 0;
+  font-size: clamp(1rem, 1.3vw, 1.25rem);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--text-primary);
+}
+
+.kosmik-root .brand-subtitle {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+/* Level Stepper */
+.kosmik-root .level-nav {
+  display: flex;
+  align-items: center;
+}
+
+.kosmik-root .level-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.kosmik-root .level-step-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  padding: 0.38rem 0.72rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface);
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.18s ease, background-color 0.18s ease, color 0.18s ease;
+}
+
+.kosmik-root .level-step-btn:hover:not(:disabled) {
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+.kosmik-root .level-step-btn.is-active {
+  background: var(--gold-soft);
+  border-color: var(--gold);
+  color: var(--gold-bright);
+}
+
+.kosmik-root .level-step-btn.is-done {
+  border-color: rgba(16, 185, 129, 0.45);
+  color: var(--emerald);
+}
+
+.kosmik-root .level-step-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.kosmik-root .topbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: safe center;
+  gap: 0.65rem;
+}
+
+.kosmik-root .student-badge {
+  display: flex;
+  flex-direction: column;
+  padding: 0.25rem 0.75rem;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  border: 1px solid var(--border-subtle);
+}
+
+.kosmik-root .student-name {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.kosmik-root .student-group {
+  font-size: 0.72rem;
+  color: var(--gold);
+  font-weight: 500;
+}
+
+.kosmik-root .score-pill {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  padding: 0.38rem 0.8rem;
+  border-radius: var(--radius-sm);
+  background: var(--gold-soft);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+}
+
+.kosmik-root .score-label {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--gold-bright);
+}
+
+.kosmik-root .score-value {
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  color: var(--text-primary);
+}
+
+/* Main Workspace: 70% Stage / 30% Control Sidebar */
+.kosmik-root .workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(320px, 3fr);
+  gap: 1rem;
+  padding: 1rem 1.25rem 1.25rem;
+  min-block-size: 0;
+}
+
+/* Stage Panel */
+.kosmik-root .stage-panel {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  background: var(--surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  overflow: clip;
+  min-block-size: 520px;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.kosmik-root .stage-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: safe center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.85rem 1.15rem;
+  background: rgba(5, 8, 17, 0.55);
+  border-block-end: 1px solid var(--border-subtle);
+}
+
+.kosmik-root .stage-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-inline-size: 0;
+}
+
+.kosmik-root .stage-tag {
+  padding: 0.22rem 0.65rem;
+  border-radius: 999px;
+  background: var(--gold-soft);
+  border: 1px solid rgba(245, 158, 11, 0.4);
+  color: var(--gold-bright);
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.kosmik-root .stage-title {
+  margin: 0;
+  font-size: clamp(1rem, 1.25vw, 1.2rem);
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.kosmik-root .stage-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.kosmik-root .toggle-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.7rem;
+  border-radius: 999px;
+  background: var(--surface-elevated);
+  border: 1px solid var(--border-subtle);
+  font-size: 0.82rem;
+  color: var(--text-primary);
+  cursor: pointer;
+  user-select: none;
+}
+
+.kosmik-root .toggle-chip input {
+  accent-color: var(--gold);
+  inline-size: 1rem;
+  block-size: 1rem;
+  margin: 0;
+}
+
+.kosmik-root .sim-status-pill {
+  padding: 0.3rem 0.72rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-matte);
+  color: var(--text-secondary);
+}
+
+.kosmik-root .sim-status-pill[data-state="running"] {
+  border-color: rgba(245, 158, 11, 0.55);
+  color: var(--gold-bright);
+  background: var(--gold-soft);
+}
+
+.kosmik-root .sim-status-pill[data-state="success"] {
+  border-color: rgba(16, 185, 129, 0.55);
+  color: var(--emerald);
+  background: var(--emerald-soft);
+}
+
+.kosmik-root .sim-status-pill[data-state="fail"] {
+  border-color: rgba(244, 63, 94, 0.55);
+  color: var(--rose);
+  background: var(--rose-soft);
+}
+
+.kosmik-root .canvas-frame {
+  position: relative;
+  background: var(--bg-matte);
+  inline-size: 100%;
+  block-size: 100%;
+  min-block-size: 380px;
+}
+
+.kosmik-root #sim-canvas {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.kosmik-root .stage-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem 1rem;
+  padding: 0.7rem 1.15rem;
+  background: rgba(5, 8, 17, 0.65);
+  border-block-start: 1px solid var(--border-subtle);
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.kosmik-root .legend-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem 1.25rem;
+}
+
+.kosmik-root .legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.kosmik-root .swatch {
+  inline-size: 14px;
+  block-size: 4px;
+  border-radius: 999px;
+}
+
+.kosmik-root .swatch-p1 {
+  background: var(--gold);
+}
+
+.kosmik-root .swatch-p2 {
+  background: var(--sky);
+}
+
+.kosmik-root .swatch-ptotal {
+  background: var(--emerald);
+}
+
+.kosmik-root .legend-note {
+  color: var(--text-muted);
+}
+
+/* Right Control Sidebar */
+.kosmik-root .control-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  min-inline-size: 0;
+  max-block-size: calc(100dvh - 102px);
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  overscroll-behavior: contain;
+  padding-inline-end: 0.15rem;
+}
+
+.kosmik-root .panel-card {
+  background: var(--surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 0.95rem 1.05rem;
+}
+
+.kosmik-root .card-heading-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-block-end: 0.55rem;
+}
+
+.kosmik-root .card-title {
+  margin: 0 0 0.55rem;
+  font-size: 0.86rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--gold-bright);
+}
+
+.kosmik-root .card-heading-row .card-title {
+  margin-block-end: 0;
+}
+
+.kosmik-root .attempt-badge {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  padding: 0.18rem 0.55rem;
+  border-radius: 999px;
+  background: var(--bg-matte);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+}
+
+.kosmik-root .scenario-text {
+  margin: 0 0 0.75rem;
+  font-size: 0.92rem;
+  color: var(--text-primary);
+  line-height: 1.55;
+}
+
+.kosmik-root .givens-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.kosmik-root .given-chip {
+  display: flex;
+  flex-direction: column;
+  padding: 0.45rem 0.65rem;
+  border-radius: var(--radius-sm);
+  background: var(--bg-matte);
+  border: 1px solid var(--border-subtle);
+}
+
+.kosmik-root .given-label {
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+}
+
+.kosmik-root .given-value {
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+/* Formula Card */
+.kosmik-root .formula-card {
+  background: linear-gradient(180deg, rgba(23, 35, 61, 0.92), rgba(17, 26, 46, 0.98));
+}
+
+.kosmik-root .formula-box {
+  padding: 0.65rem 0.85rem;
+  border-radius: var(--radius-sm);
+  background: var(--bg-matte);
+  border: 1px solid rgba(245, 158, 11, 0.25);
+  font-family: var(--font-mono);
+  font-size: 0.98rem;
+  font-weight: 600;
+  color: var(--gold-bright);
+  text-align: center;
+  letter-spacing: 0.01em;
+}
+
+.kosmik-root .formula-note {
+  margin: 0.5rem 0 0;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+/* Controls Form */
+.kosmik-root .inputs-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  margin-block-end: 1rem;
+}
+
+.kosmik-root .param-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.kosmik-root .param-label-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.kosmik-root .param-label {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.kosmik-root .param-hint {
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+}
+
+.kosmik-root .param-controls-row {
+  display: grid;
+  grid-template-columns: 1fr 108px;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.kosmik-root .param-controls-row.single-input {
+  grid-template-columns: 1fr;
+}
+
+.kosmik-root input[type="range"] {
+  inline-size: 100%;
+  accent-color: var(--gold);
+  cursor: pointer;
+}
+
+.kosmik-root input[type="number"],
+.kosmik-root input[type="text"] {
+  font: inherit;
+  font-size: max(1rem, 1em);
+  min-block-size: 42px;
+  padding: 0.45rem 0.7rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-matte);
+  color: var(--text-primary);
+  inline-size: 100%;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.kosmik-root input[type="number"] {
+  font-family: var(--font-mono);
+  text-align: end;
+}
+
+.kosmik-root input:focus-visible,
+.kosmik-root button:focus-visible,
+.kosmik-root .table-wrapper:focus-visible {
+  outline: 2px solid var(--gold-bright);
+  outline-offset: 2px;
+}
+
+/* Buttons */
+.kosmik-root .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-block-size: 44px;
+  padding: 0.55rem 1rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.1s ease, opacity 0.16s ease;
+}
+
+.kosmik-root .btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.kosmik-root .btn:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.kosmik-root .btn-sm {
+  min-block-size: 36px;
+  padding: 0.35rem 0.75rem;
+  font-size: 0.82rem;
+}
+
+.kosmik-root .btn-block {
+  inline-size: 100%;
+}
+
+.kosmik-root .btn-primary {
+  background: var(--gold);
+  color: #050811;
+}
+
+.kosmik-root .btn-primary:hover:not(:disabled) {
+  background: var(--gold-bright);
+}
+
+.kosmik-root .btn-secondary {
+  background: var(--surface-elevated);
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+.kosmik-root .btn-secondary:hover:not(:disabled) {
+  background: #1E2D4F;
+}
+
+.kosmik-root .btn-success {
+  background: var(--emerald);
+  color: #050811;
+}
+
+.kosmik-root .btn-success:hover:not(:disabled) {
+  background: #34D399;
+}
+
+.kosmik-root .btn-outline {
+  background: transparent;
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+.kosmik-root .btn-outline:hover:not(:disabled) {
+  border-color: var(--gold);
+  color: var(--gold-bright);
+}
+
+.kosmik-root .btn-ghost {
+  background: var(--surface);
+  border-color: var(--border-subtle);
+  color: var(--text-secondary);
+}
+
+.kosmik-root .btn-ghost:hover:not(:disabled) {
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+}
+
+.kosmik-root .btn-danger {
+  background: var(--rose);
+  color: #fff;
+}
+
+.kosmik-root .btn-danger-outline {
+  background: transparent;
+  border-color: rgba(244, 63, 94, 0.45);
+  color: #FDA4AF;
+}
+
+.kosmik-root .btn-danger-outline:hover:not(:disabled) {
+  background: var(--rose-soft);
+  border-color: var(--rose);
+}
+
+.kosmik-root .btn-close {
+  display: grid;
+  place-items: center;
+  inline-size: 36px;
+  block-size: 36px;
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-matte);
+  color: var(--text-secondary);
+  font: inherit;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.kosmik-root .btn-close:hover {
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+}
+
+.kosmik-root .action-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+}
+
+.kosmik-root .action-buttons .btn-launch-full {
+  grid-column: 1 / -1;
+}
+
+.kosmik-root .action-buttons .btn-next-full {
+  grid-column: 1 / -1;
+}
+
+/* Telemetry Card */
+.kosmik-root .conservation-chip {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  padding: 0.18rem 0.55rem;
+  border-radius: 999px;
+  background: var(--emerald-soft);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  color: var(--emerald);
+}
+
+.kosmik-root .telemetry-compare {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.65rem 0.75rem;
+  border-radius: var(--radius-sm);
+  background: var(--bg-matte);
+  border: 1px solid var(--border-subtle);
+  margin-block-end: 0.75rem;
+}
+
+.kosmik-root .telemetry-metric {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+.kosmik-root .metric-label {
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+}
+
+.kosmik-root .metric-value {
+  font-family: var(--font-mono);
+  font-size: 0.92rem;
+  color: var(--text-primary);
+}
+
+.kosmik-root .telemetry-equals {
+  font-family: var(--font-mono);
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--emerald);
+}
+
+.kosmik-root .telemetry-details {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin: 0;
+}
+
+.kosmik-root .tel-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-size: 0.82rem;
+  padding-block: 0.25rem;
+  border-block-end: 1px dashed rgba(148, 163, 184, 0.12);
+}
+
+.kosmik-root .tel-row:last-child {
+  border-block-end: none;
+}
+
+.kosmik-root .tel-row dt {
+  color: var(--text-secondary);
+}
+
+.kosmik-root .tel-row dd {
+  margin: 0;
+  font-family: var(--font-mono);
+  color: var(--text-primary);
+  text-align: end;
+}
+
+/* Native Modal Dialogs */
+.kosmik-root dialog.modal-dialog {
+  padding: 0;
+  margin: auto;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--text-primary);
+  inline-size: min(500px, calc(100dvw - 2rem));
+  max-block-size: calc(100dvh - 2rem);
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.65);
+}
+
+.kosmik-root dialog.modal-dialog.modal-wide {
+  inline-size: min(740px, calc(100dvw - 2rem));
+}
+
+.kosmik-root dialog.modal-dialog.modal-compact {
+  inline-size: min(440px, calc(100dvw - 2rem));
+}
+
+.kosmik-root dialog.modal-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+.kosmik-root dialog.modal-dialog::backdrop {
+  background: rgba(5, 8, 17, 0.8);
+  backdrop-filter: blur(4px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+.kosmik-root .modal-content {
+  padding: 1.4rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.kosmik-root .modal-header-split {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.kosmik-root .modal-kicker {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--gold);
+  margin-block-end: 0.2rem;
+}
+
+.kosmik-root .modal-title {
+  margin: 0;
+  font-size: 1.32rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.kosmik-root .modal-subtitle {
+  margin: 0.4rem 0 0;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+}
+
+/* Form Validation After Interaction */
+.kosmik-root .form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-block-end: 1rem;
+}
+
+.kosmik-root .form-field label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.kosmik-root .req-star {
+  color: var(--gold);
+}
+
+.kosmik-root .error-msg {
+  display: none;
+  font-size: 0.84rem;
+  color: #FDA4AF;
+  margin-block-start: 0.15rem;
+}
+
+.kosmik-root input.is-field-invalid {
+  border-color: var(--rose);
+  background-color: rgba(244, 63, 94, 0.08);
+}
+
+.kosmik-root input.is-field-invalid + .error-msg {
+  display: block;
+}
+
+.kosmik-root input.is-field-valid {
+  border-color: rgba(16, 185, 129, 0.7);
+}
+
+.kosmik-root .modal-actions {
+  display: flex;
+  gap: 0.75rem;
+  margin-block-start: 0.25rem;
+}
+
+.kosmik-root .modal-actions-row {
+  justify-content: flex-end;
+}
+
+.kosmik-root .modal-actions-split {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+/* Analysis Modal Content */
+.kosmik-root .analysis-status-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-matte);
+}
+
+.kosmik-root .analysis-status-banner.is-success {
+  background: var(--emerald-soft);
+  border-color: rgba(16, 185, 129, 0.45);
+  color: #A7F3D0;
+}
+
+.kosmik-root .analysis-status-banner.is-fail {
+  background: var(--rose-soft);
+  border-color: rgba(244, 63, 94, 0.45);
+  color: #FECDD3;
+}
+
+.kosmik-root .analysis-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  font-size: 0.94rem;
+}
+
+.kosmik-root .analysis-step {
+  padding: 0.8rem 1rem;
+  border-radius: var(--radius-sm);
+  background: var(--bg-matte);
+  border: 1px solid var(--border-subtle);
+}
+
+.kosmik-root .analysis-step h2 {
+  margin: 0 0 0.35rem;
+  font-size: 0.88rem;
+  color: var(--gold-bright);
+}
+
+.kosmik-root .analysis-step p {
+  margin: 0;
+  color: var(--text-primary);
+}
+
+.kosmik-root .analysis-math {
+  margin-block-start: 0.4rem;
+  padding: 0.45rem 0.65rem;
+  border-radius: 6px;
+  background: rgba(17, 26, 46, 0.9);
+  font-family: var(--font-mono);
+  font-size: 0.86rem;
+  color: var(--sky);
+}
+
+/* Responsive Leaderboard Table */
+.kosmik-root .table-wrapper {
+  overflow: auto;
+  max-inline-size: 100%;
+  max-block-size: min(420px, 55dvh);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-matte);
+  container-type: inline-size;
+}
+
+.kosmik-root .leaderboard-table {
+  inline-size: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.9rem;
+}
+
+.kosmik-root .leaderboard-table thead th {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+  background: var(--surface-elevated);
+  color: var(--gold-bright);
+  font-weight: 700;
+  text-align: start;
+  padding: 0.72rem 0.9rem;
+  border-block-end: 1px solid var(--border-strong);
+  white-space: nowrap;
+}
+
+.kosmik-root .leaderboard-table tbody td,
+.kosmik-root .leaderboard-table tbody th {
+  padding: 0.68rem 0.9rem;
+  border-block-end: 1px solid var(--border-subtle);
+  text-align: start;
+  font-weight: 500;
+}
+
+.kosmik-root .leaderboard-table tbody th {
+  position: sticky;
+  inset-inline-start: 0;
+  background: var(--bg-matte);
+  font-family: var(--font-mono);
+  color: var(--gold);
+}
+
+.kosmik-root .leaderboard-table tbody tr.is-current-run {
+  background: rgba(245, 158, 11, 0.1);
+}
+
+.kosmik-root .leaderboard-table tbody tr.is-current-run th {
+  background: #1B1B1E;
+}
+
+.kosmik-root .empty-state {
+  margin: 0;
+  padding: 1.4rem;
+  text-align: center;
+  color: var(--text-secondary);
+  background: var(--bg-matte);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-md);
+}
+
+@container (width < 500px) {
+  .kosmik-root .leaderboard-table,
+  .kosmik-root .leaderboard-table thead,
+  .kosmik-root .leaderboard-table tbody,
+  .kosmik-root .leaderboard-table tr,
+  .kosmik-root .leaderboard-table th,
+  .kosmik-root .leaderboard-table td {
+    display: block;
+  }
+
+  .kosmik-root .leaderboard-table thead {
+    display: none;
+  }
+
+  .kosmik-root .leaderboard-table tr {
+    margin: 0.65rem;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+  }
+
+  .kosmik-root .leaderboard-table tbody th {
+    position: static;
+    background: var(--surface-elevated);
+  }
+
+  .kosmik-root .leaderboard-table td::before {
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin-inline-end: 0.5rem;
+  }
+
+  .kosmik-root .leaderboard-table td:nth-child(2)::before { content: "Ism va Familiya: "; }
+  .kosmik-root .leaderboard-table td:nth-child(3)::before { content: "Guruh: "; }
+  .kosmik-root .leaderboard-table td:nth-child(4)::before { content: "Jami ball: "; }
+  .kosmik-root .leaderboard-table td:nth-child(5)::before { content: "Aniqlik: "; }
+}
+
+/* Finish Dialog */
+.kosmik-root .finish-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.kosmik-root .finish-stat-card {
+  padding: 0.85rem;
+  border-radius: var(--radius-md);
+  background: var(--bg-matte);
+  border: 1px solid var(--border-subtle);
+  text-align: center;
+}
+
+.kosmik-root .finish-stat-label {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+.kosmik-root .finish-stat-value {
+  display: block;
+  margin-block-start: 0.25rem;
+  font-family: var(--font-mono);
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--gold-bright);
+}
+
+.kosmik-root .finish-breakdown {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.kosmik-root .finish-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.55rem 0.85rem;
+  border-radius: var(--radius-sm);
+  background: var(--bg-matte);
+  border: 1px solid var(--border-subtle);
+  font-size: 0.88rem;
+}
+
+@media (max-width: 1080px) {
+  .kosmik-root .workspace {
+    grid-template-columns: 1fr;
+  }
+
+  .kosmik-root .control-sidebar {
+    max-block-size: none;
+    overflow-y: visible;
+  }
+
+  .kosmik-root .stage-panel {
+    min-block-size: 440px;
+  }
+}
+
+@media (max-width: 640px) {
+  .kosmik-root .finish-summary-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .kosmik-root .param-controls-row {
+    grid-template-columns: 1fr 92px;
+  }
+}
+
+/* Stage Feedback Animations & Micro-interactions */
+.kosmik-root .stage-panel.is-fail {
+  border-color: rgba(244, 63, 94, 0.78);
+  box-shadow: 0 0 36px rgba(244, 63, 94, 0.28);
+  animation: kosmikStageShake 0.44s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+.kosmik-root .stage-panel.is-success {
+  border-color: rgba(16, 185, 129, 0.75);
+  box-shadow: 0 0 36px rgba(16, 185, 129, 0.26);
+}
+
+@keyframes kosmikStageShake {
+  0%, 100% { transform: translateX(0); }
+  18% { transform: translateX(-6px); }
+  36% { transform: translateX(5px); }
+  54% { transform: translateX(-4px); }
+  72% { transform: translateX(3px); }
+  90% { transform: translateX(-1px); }
+}
+
+.kosmik-root .score-pill.is-pop {
+  animation: kosmikScorePop 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes kosmikScorePop {
+  0% { transform: scale(1); }
+  40% {
+    transform: scale(1.14);
+    box-shadow: 0 0 18px rgba(245, 158, 11, 0.5);
+  }
+  100% { transform: scale(1); }
+}
+
+.kosmik-root .telemetry-compare.is-flash {
+  animation: kosmikMetricFlash 0.65s ease-out;
+}
+
+@keyframes kosmikMetricFlash {
+  0% {
+    border-color: rgba(16, 185, 129, 0.9);
+    box-shadow: 0 0 16px rgba(16, 185, 129, 0.32);
+  }
+  100% {
+    border-color: var(--border-subtle);
+    box-shadow: none;
+  }
+}
+
+.kosmik-root dialog.modal-dialog[open] {
+  animation: kosmikDialogPop 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes kosmikDialogPop {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.kosmik-root .btn-success {
+  animation: kosmikReadyPulse 2s ease-in-out infinite;
+}
+
+@keyframes kosmikReadyPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.35); }
+  50% { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kosmik-root .screen-vignette.is-fail,
+  .kosmik-root .screen-vignette.is-success,
+  .kosmik-root .screen-vignette.is-impact,
+  .kosmik-root .stage-panel.is-fail,
+  .kosmik-root .score-pill.is-pop,
+  .kosmik-root .telemetry-compare.is-flash,
+  .kosmik-root dialog.modal-dialog[open],
+  .kosmik-root .btn-success {
+    animation: none;
+  }
+}
