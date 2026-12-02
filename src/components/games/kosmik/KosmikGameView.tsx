@@ -126,11 +126,13 @@ export const KosmikGameView: React.FC<KosmikGameViewProps> = ({ onBackToPortal }
   // Student & Progression State
   const [student, setStudent] = useState<{ name: string; group: string }>({ name: '', group: '' });
   const [currentLevelIdx, setCurrentLevelIdx] = useState<number>(0);
-  const [unlockedUpToIdx, setUnlockedUpToIdx] = useState<number>(0);
   const [levelResults, setLevelResults] = useState<(LevelResult | null)[]>(
-    () => new Array(KOSMIK_LEVELS.length).fill(null)
+    () => Array.from({ length: KOSMIK_LEVELS.length }, () => null)
   );
-  const [attemptsOnCurrent, setAttemptsOnCurrent] = useState<number>(0);
+  const [attemptsByLevel, setAttemptsByLevel] = useState<number[]>(
+    () => Array.from({ length: KOSMIK_LEVELS.length }, () => 0)
+  );
+  const attemptsOnCurrent = attemptsByLevel[currentLevelIdx] ?? 0;
 
   // Simulation & Input UI State
   const [paramValues, setParamValues] = useState<Record<string, string>>(() => {
@@ -189,7 +191,7 @@ export const KosmikGameView: React.FC<KosmikGameViewProps> = ({ onBackToPortal }
   const finishTimerIdRef = useRef<number | null>(null);
   const levelStartTimeRef = useRef<number>(Date.now());
   const lastFrameTsRef = useRef<number>(0);
-  const runSavedRef = useRef<boolean>(false);
+  const lastRunIdRef = useRef<string | null>(null);
 
   // Latest state mirrors for callbacks
   const currentLevelIdxRef = useRef<number>(currentLevelIdx);
@@ -198,8 +200,8 @@ export const KosmikGameView: React.FC<KosmikGameViewProps> = ({ onBackToPortal }
   simRunningRef.current = simRunning;
   const simFinishedRef = useRef<boolean>(simFinished);
   simFinishedRef.current = simFinished;
-  const attemptsRef = useRef<number>(attemptsOnCurrent);
-  attemptsRef.current = attemptsOnCurrent;
+  const attemptsByLevelRef = useRef<number[]>(attemptsByLevel);
+  attemptsByLevelRef.current = attemptsByLevel;
   const levelResultsRef = useRef<(LevelResult | null)[]>(levelResults);
   levelResultsRef.current = levelResults;
   const studentRef = useRef<{ name: string; group: string }>(student);
@@ -216,10 +218,8 @@ export const KosmikGameView: React.FC<KosmikGameViewProps> = ({ onBackToPortal }
   const totalScore = levelResults.reduce((sum, res) => sum + (res ? res.score : 0), 0);
 
   const getAverageAccuracy = useCallback((results: (LevelResult | null)[]): number => {
-    const completed = results.filter((r): r is LevelResult => Boolean(r));
-    if (completed.length === 0) return 0;
-    const sumAcc = completed.reduce((sum, res) => sum + res.accuracy, 0);
-    return Math.round(sumAcc / completed.length);
+    const sumAcc = results.reduce((sum, res) => sum + (res ? res.accuracy : 0), 0);
+    return Math.round(sumAcc / KOSMIK_LEVELS.length);
   }, []);
 
   const stopLoop = useCallback(() => {
@@ -266,20 +266,31 @@ export const KosmikGameView: React.FC<KosmikGameViewProps> = ({ onBackToPortal }
 
   const recordCompletedRun = useCallback(
     (resultsSnapshot: (LevelResult | null)[]) => {
-      if (runSavedRef.current) return;
+      if (!studentRef.current.name) return;
       const score = resultsSnapshot.reduce((sum, res) => sum + (res ? res.score : 0), 0);
       const avgAccuracy = getAverageAccuracy(resultsSnapshot);
-      const runId = `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
-
       const entries = loadLeaderboard();
-      entries.push({
+
+      const existingId = lastRunIdRef.current;
+      const existingIdx = existingId ? entries.findIndex((e) => e.id === existingId) : -1;
+      const runId = existingIdx >= 0 && existingId
+        ? existingId
+        : `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+
+      const entryData: LeaderboardEntry = {
         id: runId,
         name: studentRef.current.name,
         group: studentRef.current.group,
         totalScore: score,
         accuracy: avgAccuracy,
         completedAt: new Date().toISOString(),
-      });
+      };
+
+      if (existingIdx >= 0) {
+        entries[existingIdx] = entryData;
+      } else {
+        entries.push(entryData);
+      }
 
       entries.sort((a, b) => {
         if (b.totalScore !== a.totalScore) return b.totalScore - a.totalScore;
@@ -289,18 +300,16 @@ export const KosmikGameView: React.FC<KosmikGameViewProps> = ({ onBackToPortal }
 
       saveLeaderboard(entries);
       setLeaderboardEntries(entries);
+      lastRunIdRef.current = runId;
       setLastRunId(runId);
-      runSavedRef.current = true;
     },
     [getAverageAccuracy]
   );
 
   const loadLevel = useCallback(
-    (idx: number, resultsOverride?: (LevelResult | null)[]) => {
+    (idx: number) => {
       stopAllAnimations();
-      const results = resultsOverride ?? levelResultsRef.current;
       const lvl = KOSMIK_LEVELS[idx];
-      const existingResult = results[idx];
 
       setCurrentLevelIdx(idx);
       currentLevelIdxRef.current = idx;
@@ -309,9 +318,6 @@ export const KosmikGameView: React.FC<KosmikGameViewProps> = ({ onBackToPortal }
       setSimFinished(false);
       simFinishedRef.current = false;
 
-      const prevAttempts = existingResult ? existingResult.attempts : 0;
-      setAttemptsOnCurrent(prevAttempts);
-      attemptsRef.current = prevAttempts;
       levelStartTimeRef.current = Date.now();
 
       const defaults = buildDefaultParams(lvl);
@@ -506,7 +512,7 @@ export const KosmikGameView: React.FC<KosmikGameViewProps> = ({ onBackToPortal }
         setStatusPill({ state: 'success', text: 'Muvaffaqiyatli' });
         setCanvasHint(evaluation.verdict);
 
-        const failedAttempts = attemptsRef.current;
+        const failedAttempts = attemptsByLevelRef.current[idx] ?? 0;
         const elapsedSec = (Date.now() - levelStartTimeRef.current) / 1000;
         const breakdown = computeLevelScore(failedAttempts, evaluation.error, elapsedSec);
 
@@ -520,10 +526,6 @@ export const KosmikGameView: React.FC<KosmikGameViewProps> = ({ onBackToPortal }
           };
           setLevelResults(nextResults);
           levelResultsRef.current = nextResults;
-        }
-
-        if (idx + 1 < KOSMIK_LEVELS.length) {
-          setUnlockedUpToIdx((prev) => Math.max(prev, idx + 1));
         }
 
         if (nextResults.every(Boolean)) {
@@ -546,9 +548,12 @@ export const KosmikGameView: React.FC<KosmikGameViewProps> = ({ onBackToPortal }
         kosmikAudio.playFail();
         setVignetteState({ kind: 'fail', key: Date.now() });
         setStageState('fail');
-        const nextAttempts = attemptsRef.current + 1;
-        setAttemptsOnCurrent(nextAttempts);
-        attemptsRef.current = nextAttempts;
+        const nextAttempts = (attemptsByLevelRef.current[idx] ?? 0) + 1;
+        const nextAttemptsArr = [...attemptsByLevelRef.current];
+        nextAttemptsArr[idx] = nextAttempts;
+        setAttemptsByLevel(nextAttemptsArr);
+        attemptsByLevelRef.current = nextAttemptsArr;
+
         setStatusPill({ state: 'fail', text: evaluation.canvasCallout || 'Aniqlik yetarli emas' });
         setCanvasHint(evaluation.verdict);
 
@@ -647,14 +652,16 @@ export const KosmikGameView: React.FC<KosmikGameViewProps> = ({ onBackToPortal }
 
   const startNewStudentSession = () => {
     finishDialogRef.current?.close();
-    const emptyResults = new Array(KOSMIK_LEVELS.length).fill(null);
+    const emptyResults = Array.from({ length: KOSMIK_LEVELS.length }, () => null);
+    const emptyAttempts = Array.from({ length: KOSMIK_LEVELS.length }, () => 0);
     setStudent({ name: '', group: '' });
     studentRef.current = { name: '', group: '' };
     setCurrentLevelIdx(0);
-    setUnlockedUpToIdx(0);
     setLevelResults(emptyResults);
     levelResultsRef.current = emptyResults;
-    runSavedRef.current = false;
+    setAttemptsByLevel(emptyAttempts);
+    attemptsByLevelRef.current = emptyAttempts;
+    lastRunIdRef.current = null;
     setLastRunId(null);
 
     setNameInput('');
@@ -662,7 +669,7 @@ export const KosmikGameView: React.FC<KosmikGameViewProps> = ({ onBackToPortal }
     setNameTouched(false);
     setGroupTouched(false);
 
-    loadLevel(0, emptyResults);
+    loadLevel(0);
     registerDialogRef.current?.showModal();
   };
 
@@ -780,21 +787,28 @@ export const KosmikGameView: React.FC<KosmikGameViewProps> = ({ onBackToPortal }
               {KOSMIK_LEVELS.map((lvl, idx) => {
                 const isActive = idx === currentLevelIdx;
                 const isDone = Boolean(levelResults[idx]);
-                const isDisabled = idx > unlockedUpToIdx;
                 return (
                   <li key={lvl.id}>
                     <button
                       type="button"
-                      className={`level-step-btn ${isActive ? 'is-active' : ''} ${isDone ? 'is-done' : ''}`}
-                      disabled={isDisabled}
+                      className={`level-step-btn ${isDone ? 'is-done' : 'is-incomplete'} ${
+                        isActive ? 'is-active' : ''
+                      }`}
+                      disabled={simRunning}
                       aria-current={isActive ? 'step' : undefined}
+                      title={
+                        isDone
+                          ? `${lvl.shortName} — Bajarilgan`
+                          : `${lvl.shortName} — Bajarilmagan`
+                      }
                       onClick={() => {
-                        if (!isDisabled && !simRunning) {
+                        if (!simRunning) {
                           loadLevel(idx);
                         }
                       }}
                     >
-                      {lvl.shortName}
+                      <span aria-hidden="true">{isDone ? '✓' : '✕'}</span>
+                      <span>{lvl.shortName}</span>
                     </button>
                   </li>
                 );
@@ -1005,23 +1019,25 @@ export const KosmikGameView: React.FC<KosmikGameViewProps> = ({ onBackToPortal }
                   <button
                     type="button"
                     className="btn btn-secondary"
+                    disabled={simRunning}
                     onClick={resetCurrentSimulation}
                   >
                     <span>Qayta urinish</span>
                   </button>
-                  {Boolean(levelResults[currentLevelIdx]) && (
-                    <button
-                      type="button"
-                      className="btn btn-success btn-next-full"
-                      onClick={advanceOrFinish}
-                    >
-                      <span>
-                        {currentLevelIdx === KOSMIK_LEVELS.length - 1
-                          ? 'Yakuniy natijani ko‘rish →'
-                          : 'Keyingi bosqich →'}
-                      </span>
-                    </button>
-                  )}
+                  <button
+                    type="button"
+                    className={`btn ${
+                      levelResults[currentLevelIdx] ? 'btn-success' : 'btn-outline'
+                    }`}
+                    disabled={simRunning}
+                    onClick={advanceOrFinish}
+                  >
+                    <span>
+                      {currentLevelIdx === KOSMIK_LEVELS.length - 1
+                        ? 'Yakuniy natija →'
+                        : 'Keyingi bosqich →'}
+                    </span>
+                  </button>
                 </div>
               </form>
             </section>
@@ -1256,21 +1272,21 @@ export const KosmikGameView: React.FC<KosmikGameViewProps> = ({ onBackToPortal }
               >
                 Qayta urinish
               </button>
-              {Boolean(levelResults[currentLevelIdx]) && (
-                <button
-                  type="button"
-                  className="btn btn-primary"
-                  autoFocus
-                  onClick={() => {
-                    analysisDialogRef.current?.close();
-                    advanceOrFinish();
-                  }}
-                >
-                  {currentLevelIdx === KOSMIK_LEVELS.length - 1
-                    ? 'Yakuniy natijani ko‘rish →'
-                    : 'Keyingi bosqich →'}
-                </button>
-              )}
+              <button
+                type="button"
+                className={`btn ${
+                  analysisData.evaluation.success ? 'btn-primary' : 'btn-outline'
+                }`}
+                autoFocus={analysisData.evaluation.success}
+                onClick={() => {
+                  analysisDialogRef.current?.close();
+                  advanceOrFinish();
+                }}
+              >
+                {currentLevelIdx === KOSMIK_LEVELS.length - 1
+                  ? 'Yakuniy natijani ko‘rish →'
+                  : 'Keyingi bosqich →'}
+              </button>
             </div>
           </div>
         )}
@@ -1414,9 +1430,15 @@ export const KosmikGameView: React.FC<KosmikGameViewProps> = ({ onBackToPortal }
         <div className="modal-content">
           <div className="modal-header modal-header-split">
             <div>
-              <span className="modal-kicker">Tabriklaymiz!</span>
+              <span className="modal-kicker">
+                {levelResults.every(Boolean)
+                  ? 'Tabriklaymiz!'
+                  : `${levelResults.filter(Boolean).length} / ${KOSMIK_LEVELS.length} bosqich bajarildi`}
+              </span>
               <h1 id="kosmik-finish-title" className="modal-title">
-                Barcha bosqichlar muvaffaqiyatli yakunlandi!
+                {levelResults.every(Boolean)
+                  ? 'Barcha bosqichlar muvaffaqiyatli yakunlandi!'
+                  : 'Missiya natijalari'}
               </h1>
             </div>
             <button
@@ -1452,7 +1474,9 @@ export const KosmikGameView: React.FC<KosmikGameViewProps> = ({ onBackToPortal }
                   <span>
                     {lvl.id}-bosqich: {lvl.title}
                   </span>
-                  <strong>{res ? `${res.score} ball (${res.attempts} urinish)` : '—'}</strong>
+                  <strong className={res ? 'text-emerald-400' : 'text-rose-400'}>
+                    {res ? `✓ ${res.score} ball (${res.attempts} urinish)` : '✕ Bajarilmadi (0 ball)'}
+                  </strong>
                 </div>
               );
             })}
